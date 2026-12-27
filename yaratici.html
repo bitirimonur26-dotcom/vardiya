@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Vardiya Yaratıcı — Yönetim &amp; Yayın Paneli</title>
+  <style>
+    :root {
+      --bg: #11151d; --surface: #1b212d; --surface-2: #232b3a; --well: #0f131a;
+      --text: #f1f5f9; --muted: #8b96a9; --accent: #ff734f; --emerald: #10b981;
+      --amber: #f59e0b; --sky: #38bdf8; --rose: #f43f5e; --violet: #8b5cf6;
+      --border: rgba(255, 255, 255, 0.08);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: #0a0d12; color: var(--text); font-family: var(--font); }
+    .shell { max-width: 520px; margin: 0 auto; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; border-left: 1px solid var(--border); border-right: 1px solid var(--border); padding-bottom: 148px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(17, 21, 29, 0.94); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-ico { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, #ff8560, #d94826); display: flex; align-items: center; justify-content: center; font-size: 17px; box-shadow: 0 6px 18px rgba(255, 115, 79, 0.35); }
+    .pill { font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); display: inline-flex; align-items: center; gap: 5px; }
+    .pill-ok { background: rgba(16,185,129,0.16); color: #34d399; border-color: rgba(16,185,129,0.4); }
+    .pill-warn { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.45); }
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 14px; background: var(--well); border-bottom: 1px solid var(--border); }
+    .ntab { border: 1px solid transparent; background: transparent; color: var(--muted); padding: 8px 4px; border-radius: 12px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+    .ntab.active { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .content { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: linear-gradient(155deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .input, .select, .textarea { width: 100%; background: var(--well); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 9px 11px; font-size: 12.5px; font-family: inherit; outline: none; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 13px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.12s ease, opacity 0.15s ease; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-coral { background: linear-gradient(135deg, #ff8560, #e04f2a); border-color: rgba(255,133,96,0.6); color: #fff; box-shadow: 0 6px 18px rgba(255, 115, 79, 0.35); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: rgba(16,185,129,0.6); color: #fff; box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35); }
+    .btn-danger { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+    .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 10px; }
+    .cal-btn { border: 1px solid var(--border); background: var(--well); color: var(--text); border-radius: 10px; padding: 7px 2px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; }
+    .cal-btn.sel { outline: 2px solid #fff; outline-offset: 1px; }
+    .cal-tag { font-size: 8px; font-weight: 800; padding: 1px 4px; border-radius: 4px; }
+    .status-chip { border: 1px solid var(--border); background: var(--well); color: var(--text); border-radius: 11px; padding: 8px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; text-align: center; }
+    .status-chip.active { border-color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,0.25); }
+    .sw { width: 44px; height: 24px; border-radius: 99px; background: #2c3444; position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.2s; }
+    .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+    .sw.on { background: var(--emerald); }
+    .sw.on::after { transform: translateX(20px); }
+    .dock { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; z-index: 30; background: rgba(15, 19, 26, 0.96); backdrop-filter: blur(16px); border-top: 1px solid var(--border); padding: 11px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 50; background: #0f172a; border: 1px solid var(--emerald); color: #ecfdf5; padding: 10px 16px; border-radius: 14px; font-size: 12px; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,0.65); opacity: 0; pointer-events: none; transition: all 0.22s ease; max-width: 92%; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    pre.code-box { background: #080b10; border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 10px; color: #6ee7b7; overflow-x: auto; max-height: 220px; margin: 0; white-space: pre; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-ico">🛠️</div>
+        <div>
+          <div style="font-size:14.5px;font-weight:800;line-height:1.1;">Yaratıcı Paneli</div>
+          <div id="subInfo" style="font-size:10.5px;color:var(--muted);margin-top:2px;">Sürüm v1 · Hazır</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="draftBadge" class="pill pill-ok">● Yayında</span>
+        <a href="kullanici.html" target="_blank" class="btn btn-sm" style="text-decoration:none;">📱 Kullanıcıyı Aç</a>
+      </div>
+    </header>
+    <nav class="nav-tabs">
+      <button class="ntab active" data-t="schedule" onclick="setTab('schedule')">📅 Program</button>
+      <button class="ntab" data-t="design" onclick="setTab('design')">🎨 Tasarım</button>
+      <button class="ntab" data-t="staff" onclick="setTab('staff')">👥 Personel</button>
+      <button class="ntab" data-t="cloud" onclick="setTab('cloud')">☁️ Bulut</button>
+    </nav>
+    <main id="mainContent" class="content"></main>
+    <div class="dock">
+      <div class="row" style="font-size:11px;">
+        <span id="dockStatus" style="color:var(--muted);">Yaptığınız değişiklikler onaylanana kadar kullanıcılara gitmez.</span>
+        <button id="btnUndo" class="btn btn-sm" onclick="undo()" disabled>↩ Geri Al</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnCancel" class="btn" style="display:none;" onclick="cancelDraft()">İptal</button>
+        <button id="btnPublish" class="btn btn-emerald" style="flex:1;padding:12px;" onclick="publishChanges()">✓ Değişiklikleri Onayla &amp; Kullanıcılara Yayınla</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      const SHARED_STORAGE_KEY = 'vardiya_sync_payload_v1';
+      const CREATOR_CLOUD_KEY = 'vardiya_creator_cloud_cfg_v1';
+      const SYNC_CHANNEL = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('vardiya_sync_bus_v1') : null;
+      const GROUPS = [
+        { name: '1- Teknik Kadro', color: '#3b82f6' }, { name: '2- Bakım Personeli', color: '#f59e0b' },
+        { name: '3- Gece Toplama', color: '#6366f1' }, { name: '4- Büro Personeli', color: '#10b981' },
+        { name: '5- Gece Telefon', color: '#8b5cf6' }, { name: '6- Gündüz Telefon', color: '#06b6d4' },
+        { name: '7- Temizlik', color: '#ec4899' }, { name: '8- Veteriner Teknikeri', color: '#14b8a6' },
+        { name: '9- Veteriner Hekim', color: '#ff734f' }
+      ];
+      const DAY_TYPES = {
+        W: { code: 'W', label: 'Çalışma (9 sa)', short: 'Çal', hours: 9, color: '#10b981' },
+        H: { code: 'H', label: 'İdari / Resmi Tatil', short: 'Tatil', hours: 0, color: '#f43f5e' },
+        O: { code: 'O', label: 'Haftalık Tatil', short: 'H.Tat', hours: 0, color: '#ef4444' },
+        M: { code: 'M', label: 'Fazla Mesai (12 sa)', short: 'Mesai', hours: 12, color: '#38bdf8' },
+        Y: { code: 'Y', label: 'Yıllık İzin', short: 'Y.İzn', hours: 0, color: '#8b5cf6' },
+        P: { code: 'P', label: 'Olası Çalışma', short: 'Olası', hours: 0, color: '#f59e0b' },
+        I: { code: 'I', label: 'İcap Nöbeti (10 sa)', short: 'İcap', hours: 10, color: '#ff734f' }
+      };
+      const DAY_NAMES_SHORT = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+      function getDec2026Dow(day) { return new Date(2026, 11, day).getDay(); }
+      function createDefaultPayload() {
+        return {
+          releaseVersion: 1, publishedAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+          lastChangeNote: 'Başlangıç programı yüklendi.', appName: 'Vardiya & İcap Takip',
+          announcement: 'Aralık 2026 çalışma programı aktiftir.', theme: 'lull', accent: '#ff734f', radius: 24,
+          features: { showKokpit: true, showIcap: true, showExcel: true },
+          icap: { doctor: 'Vet. Hek. Dr. Selim Karahan', hours: '18:00 – 08:00 (Acil İcap)', phone: 'Dahili 104 · 9- Veteriner Hekim' },
+          groups: GROUPS,
+          staff: [
+            { id: 1, name: 'Ahmet Yılmaz', pin: '1111', group: '1- Teknik Kadro', shift: '08:00 - 17:00', offDow: 0 },
+            { id: 2, name: 'Mustafa Demir', pin: '1112', group: '1- Teknik Kadro', shift: '08:00 - 17:00', offDow: 6 },
+            { id: 3, name: 'Hakan Kaya', pin: '2222', group: '2- Bakım Personeli', shift: '08:00 - 16:00', offDow: 0 },
+            { id: 4, name: 'Emre Arslan', pin: '3333', group: '3- Gece Toplama', shift: '22:00 - 06:00', offDow: 2 },
+            { id: 5, name: 'Zeynep Aydın', pin: '4444', group: '4- Büro Personeli', shift: '08:00 - 18:00', offDow: 0 },
+            { id: 6, name: 'Murat Öztürk', pin: '5555', group: '5- Gece Telefon', shift: '20:00 - 08:00', offDow: 4 },
+            { id: 7, name: 'Ayşe Aksoy', pin: '6666', group: '6- Gündüz Telefon', shift: '08:00 - 18:00', offDow: 0 },
+            { id: 8, name: 'Hatice Kılıç', pin: '7777', group: '7- Temizlik', shift: '07:00 - 15:00', offDow: 0 },
+            { id: 9, name: 'Caner Polat', pin: '8888', group: '8- Veteriner Teknikeri', shift: '08:00 - 17:00', offDow: 0 },
+            { id: 10, name: 'Vet. Hek. Dr. Selim Karahan', pin: '9999', group: '9- Veteriner Hekim', shift: '08:00 - 18:00 + İcap', offDow: 0 }
+          ],
+          globalOverrides: { "12": "P", "26": "P" },
+          staffOverrides: { "1": { "15": "M", "22": "Y" }, "5": { "18": "Y", "19": "Y" }, "10": { "27": "I", "28": "I" } },
+          cloudUrl: '', gateKey: 'VRT-2026-KAPI'
+        };
+      }
+      function loadPublished() {
+        try {
+          const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+          if (!raw) { const def = createDefaultPayload(); localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(def)); return def; }
+          return Object.assign(createDefaultPayload(), JSON.parse(raw));
+        } catch (e) { return createDefaultPayload(); }
+      }
+      function loadCloudCfg() {
+        try { return Object.assign({ webAppUrl: '', masterKey: 'YARATICI-2026', gateKey: 'VRT-2026-KAPI' }, JSON.parse(localStorage.getItem(CREATOR_CLOUD_KEY) || '{}')); }
+        catch (e) { return { webAppUrl: '', masterKey: 'YARATICI-2026', gateKey: 'VRT-2026-KAPI' }; }
+      }
+      let committed = loadPublished(), draft = JSON.parse(JSON.stringify(committed)), cloudCfg = loadCloudCfg();
+      let undoStack = [], pendingChanges = [], activeTab = 'schedule', targetScope = 'all', selectedDay = 28;
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._tT); window._tT = setTimeout(() => el.classList.remove('show'), 2800); }
+      function getEffectiveDayCode(payload, staffObj, day) {
+        const dKey = String(day), sMap = payload.staffOverrides && payload.staffOverrides[String(staffObj.id)];
+        if (sMap && sMap[dKey]) return sMap[dKey];
+        if (payload.globalOverrides && payload.globalOverrides[dKey]) return payload.globalOverrides[dKey];
+        return getDec2026Dow(day) === staffObj.offDow ? 'O' : 'W';
+      }
+      function getScopeDayCode(day) {
+        const dKey = String(day);
+        if (targetScope === 'all') return (draft.globalOverrides && draft.globalOverrides[dKey]) || (getDec2026Dow(day) === 0 ? 'O' : 'W');
+        const st = draft.staff.find(x => String(x.id) === String(targetScope));
+        return st ? getEffectiveDayCode(draft, st, day) : 'W';
+      }
+      function recordDraft(note) { undoStack.push(JSON.parse(JSON.stringify(draft))); if (undoStack.length > 25) undoStack.shift(); if (note) pendingChanges.push(note); updateDockUI(); }
+      function updateDockUI() {
+        const hasPending = pendingChanges.length > 0, badge = document.getElementById('draftBadge');
+        badge.textContent = hasPending ? `● ${pendingChanges.length} Taslak` : `● v${committed.releaseVersion} Yayında`;
+        badge.className = hasPending ? 'pill pill-warn' : 'pill pill-ok';
+        document.getElementById('subInfo').textContent = `Sürüm v${committed.releaseVersion} · Son yayın ${committed.publishedAt}`;
+        document.getElementById('btnCancel').style.display = hasPending ? 'inline-flex' : 'none';
+        document.getElementById('btnUndo').disabled = undoStack.length === 0;
+        document.getElementById('dockStatus').textContent = hasPending ? `Onay bekleyen: ${pendingChanges[pendingChanges.length - 1]}` : 'Değişiklikler onaylandığında tüm kullanıcı cihazları otomatik güncellenir.';
+        document.getElementById('btnPublish').textContent = hasPending ? `✓ Onayla & Yayınla (v${committed.releaseVersion + 1})` : `✓ Tekrar Senkronize Et (v${committed.releaseVersion})`;
+      }
+      function setDayStatus(day, code) {
+        const dKey = String(day), dowName = DAY_NAMES_SHORT[getDec2026Dow(day)], tLabel = DAY_TYPES[code].label;
+        if (targetScope === 'all') {
+          recordDraft(`${day} Aralık (${dowName}) tüm personel için "${tLabel}" yapıldı.`);
+          draft.globalOverrides[dKey] = code;
+          Object.keys(draft.staffOverrides).forEach(sid => { if (draft.staffOverrides[sid] && draft.staffOverrides[sid][dKey]) delete draft.staffOverrides[sid][dKey]; });
+        } else {
+          const st = draft.staff.find(x => String(x.id) === String(targetScope));
+          recordDraft(`${st ? st.name : 'Personel'} · ${day} Aralık (${dowName}): ${tLabel}`);
+          if (!draft.staffOverrides[String(targetScope)]) draft.staffOverrides[String(targetScope)] = {};
+          draft.staffOverrides[String(targetScope)][dKey] = code;
+        }
+        render();
+      }
+      function quickMondayHoliday() {
+        const next = draft.globalOverrides['28'] === 'H' ? 'W' : 'H';
+        targetScope = 'all'; selectedDay = 28; setDayStatus(28, next);
+        showToast(next === 'H' ? '🎉 28 Aralık Pazartesi Tatil olarak taslağa alındı! Yayınlamak için Onayla butonuna basın.' : '↩ 28 Aralık Pazartesi tekrar Çalışma Günü yapıldı.');
+      }
+      function undo() { if (!undoStack.length) return; draft = undoStack.pop(); pendingChanges.pop(); updateDockUI(); render(); showToast('Son taslak adımı geri alındı.'); }
+      function cancelDraft() { draft = JSON.parse(JSON.stringify(committed)); undoStack = []; pendingChanges = []; updateDockUI(); render(); showToast('Bekleyen taslaklar iptal edildi.'); }
+      async function publishChanges() {
+        const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        if (pendingChanges.length > 0) { draft.releaseVersion = (committed.releaseVersion || 1) + 1; draft.lastChangeNote = pendingChanges[pendingChanges.length - 1]; }
+        draft.publishedAt = nowStr; draft.cloudUrl = cloudCfg.webAppUrl || ''; draft.gateKey = cloudCfg.gateKey || 'VRT-2026-KAPI';
+        committed = JSON.parse(JSON.stringify(draft)); pendingChanges = []; undoStack = [];
+        localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(committed));
+        if (SYNC_CHANNEL) { try { SYNC_CHANNEL.postMessage({ type: 'PUBLISHED', payload: committed }); } catch (e) {} }
+        if (cloudCfg.webAppUrl) {
+          try {
+            const res = await fetch(cloudCfg.webAppUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'publish', masterKey: cloudCfg.masterKey, payload: committed }) });
+            const data = await res.json();
+            showToast(data && data.ok ? `☁️ v${committed.releaseVersion} hem yerel hem buluta yayınlandı!` : `⚠️ Yerel yayınlandı, bulut uyarısı: ${(data && data.error) || 'Anahtar kontrol edin'}`);
+          } catch (e) { showToast(`✅ Yerel yayınlandı (v${committed.releaseVersion}).`); }
+        } else { showToast(`✅ Sürüm v${committed.releaseVersion} onaylandı! Kullanıcı uygulaması otomatik güncellendi.`); }
+        updateDockUI(); render();
+      }
+      function renderScheduleTab() {
+        const isMonHoliday = draft.globalOverrides['28'] === 'H', curCode = getScopeDayCode(selectedDay), dowName = DAY_NAMES_SHORT[getDec2026Dow(selectedDay)];
+        return `
+          <div class="card" style="border-color:rgba(255,115,79,0.45);background:linear-gradient(155deg,rgba(255,115,79,0.14),var(--surface));"><div class="card-title"><span>⚡ Hızlı Tatil / Değişiklik Testi</span><span style="color:#ffd5c7;">Otomatik Hesaplar</span></div><div style="font-size:11.5px;color:#cbd5e1;line-height:1.45;">Aşağıdaki tek tuşla <strong>28 Aralık Pazartesi</strong> gününü tüm personele Tatil ilan edip alttan <strong>Onayla &amp; Yayınla</strong> deyin.</div><button class="btn ${isMonHoliday ? '' : 'btn-coral'}" onclick="quickMondayHoliday()">${isMonHoliday ? '↩ 28 Ara Pazartesi\'yi Tekrar Çalışma Günü Yap' : '🎉 28 Ara Pazartesi\'yi Tüm Personele Tatil Yap'}</button></div>
+          <div class="card"><div class="card-title"><span>📅 Aralık 2026 Program Düzenleyici</span><span>Gün Seçin</span></div><div><label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:5px;">Değişiklik Kime Uygulansın?</label><select class="select" onchange="setTargetScope(this.value)"><option value="all" ${targetScope === 'all' ? 'selected' : ''}>🌐 Tüm Personel (Ortak Takvim)</option>${draft.staff.map(s => `<option value="${s.id}" ${String(targetScope) === String(s.id) ? 'selected' : ''}>👤 ${esc(s.name)} (${esc(s.group.replace(/^\d+-\s*/,''))})</option>`).join('')}</select></div><div class="grid-7">${Array.from({ length: 31 }, (_, i) => i + 1).map(d => { const info = DAY_TYPES[getScopeDayCode(d)] || DAY_TYPES.W; return `<button class="cal-btn ${selectedDay === d ? 'sel' : ''}" style="border-color:${info.color}55;background:${info.color}1c;" onclick="selectDay(${d})"><span>${d}</span><span class="cal-tag" style="background:${info.color}33;color:${info.color};">${info.short}</span></button>`; }).join('')}</div><div style="background:var(--well);border-radius:14px;padding:11px;border:1px solid var(--border);"><div class="row" style="margin-bottom:8px;"><strong style="font-size:12px;">${selectedDay} Aralık 2026 (${dowName}) Durumu:</strong><span class="pill" style="color:${DAY_TYPES[curCode].color};">${DAY_TYPES[curCode].label}</span></div><div class="grid-3">${Object.values(DAY_TYPES).map(t => `<button class="status-chip ${curCode === t.code ? 'active' : ''}" style="color:${t.color};" onclick="setDayStatus(${selectedDay},'${t.code}')">${t.label}</button>`).join('')}</div></div></div>
+          <div class="card"><div class="card-title"><span>🩺 Günün İcapçı Hekimi &amp; Duyuru</span></div><input class="input" value="${esc(draft.icap.doctor)}" placeholder="İcapçı Hekim Adı" onchange="updateIcap('doctor', this.value)" /><input class="input" value="${esc(draft.icap.hours)}" placeholder="İcap Saatleri" onchange="updateIcap('hours', this.value)" /><input class="input" value="${esc(draft.announcement)}" placeholder="Üst duyuru notu..." onchange="updateField('announcement', this.value, 'Duyuru güncellendi')" /></div>`;
+      }
+      function renderDesignTab() {
+        const colors = ['#ff734f', '#10b981', '#38bdf8', '#8b5cf6', '#f59e0b', '#ec4899'];
+        return `
+          <div class="card"><div class="card-title"><span>🎨 Uygulama Görünümü (OTA Güncelleme)</span></div><div><label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:5px;">Uygulama Başlığı</label><input class="input" value="${esc(draft.appName)}" onchange="updateField('appName', this.value, 'Uygulama başlığı değiştirildi')" /></div><div><label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:6px;">Tema</label><div class="grid-2">${[['lull','🌙 Lull Koyu'],['amoled','⬛ AMOLED Siyah'],['light','☀️ Klinik Açık'],['ocean','🌊 Gece Okyanus']].map(([k,l]) => `<button class="btn btn-sm ${draft.theme === k ? 'btn-coral' : ''}" onclick="updateField('theme','${k}','Tema değiştirildi')">${l}</button>`).join('')}</div></div><div><label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:6px;">Vurgu Rengi</label><div style="display:flex;gap:10px;flex-wrap:wrap;">${colors.map(c => `<button onclick="updateField('accent','${c}','Vurgu rengi güncellendi')" style="width:32px;height:32px;border-radius:50%;background:${c};border:2.5px solid ${draft.accent===c?'#fff':'transparent'};cursor:pointer;"></button>`).join('')}</div></div><div><div class="row" style="font-size:11px;margin-bottom:4px;"><span style="color:var(--muted);">Kart Köşe Yuvarlaklığı</span><strong class="mono">${draft.radius}px</strong></div><input type="range" min="10" max="30" value="${draft.radius}" style="width:100%;" oninput="updateField('radius', Number(this.value), 'Kart köşeleri güncellendi')" /></div></div>`;
+      }
+      function renderStaffTab() {
+        return `
+          <div class="card"><div class="card-title"><span>➕ Yeni Personel &amp; Kişisel PIN Ekle</span></div><input id="newName" class="input" placeholder="Ad Soyad" /><div class="grid-2"><select id="newGroup" class="select">${GROUPS.map(g => `<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('')}</select><input id="newPin" class="input" maxlength="6" placeholder="Kişisel PIN (örn: 1234)" /></div><div class="grid-2"><input id="newShift" class="input" value="08:00 - 17:00" placeholder="Vardiya Saati" /><select id="newOffDow" class="select">${DAY_NAMES_SHORT.map((n, i) => `<option value="${i}" ${i===0?'selected':''}>Tatil: ${n}</option>`).join('')}</select></div><button class="btn btn-coral" onclick="addStaff()">+ Personeli Taslağa Ekle</button></div>
+          <div class="card"><div class="card-title"><span>👥 Kayıtlı Personeller (${draft.staff.length})</span><span>Kişisel PIN</span></div><div style="display:flex;flex-direction:column;gap:7px;">${draft.staff.map((s, idx) => `<div class="row" style="background:var(--well);padding:9px 11px;border-radius:13px;border:1px solid var(--border);"><div style="min-width:0;"><div style="font-size:12px;font-weight:800;">${esc(s.name)}</div><div style="font-size:10px;color:var(--muted);">${esc(s.group)} · ${esc(s.shift)}</div></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><span class="pill mono" style="color:#fbbf24;">PIN:${esc(s.pin)}</span><button class="btn btn-sm btn-danger" onclick="removeStaff(${idx})">✕</button></div></div>`).join('')}</div></div>`;
+      }
+      function renderCloudTab() {
+        return `
+          <div class="card"><div class="card-title"><span>☁️ Çoklu Cihaz Senkronizasyonu (Google E-Tablo)</span></div><div style="font-size:11.5px;color:var(--muted);line-height:1.45;">Paketteki <strong>Code.gs</strong> dosyasını Google E-Tablonuza (<em>Uzantılar → Apps Script</em>) yapıştırıp Web Uygulaması olarak dağıttıktan sonra oluşan linki buraya kaydedin.</div><input id="cfgUrl" class="input" value="${esc(cloudCfg.webAppUrl)}" placeholder="https://script.google.com/macros/s/.../exec" /><div class="grid-2"><input id="cfgMaster" class="input" value="${esc(cloudCfg.masterKey)}" placeholder="Yaratıcı Ana Anahtarı" /><input id="cfgGate" class="input" value="${esc(cloudCfg.gateKey)}" placeholder="Personel Güvenlik Kapısı" /></div><button class="btn btn-coral" onclick="saveCloudCfg()">💾 Bulut Ayarlarını Kaydet</button></div>`;
+      }
+      function render() {
+        const el = document.getElementById('mainContent');
+        if (activeTab === 'schedule') el.innerHTML = renderScheduleTab();
+        else if (activeTab === 'design') el.innerHTML = renderDesignTab();
+        else if (activeTab === 'staff') el.innerHTML = renderStaffTab();
+        else if (activeTab === 'cloud') el.innerHTML = renderCloudTab();
+      }
+      window.setTab = function (t) { activeTab = t; document.querySelectorAll('.ntab').forEach(b => b.classList.toggle('active', b.getAttribute('data-t') === t)); render(); };
+      window.setTargetScope = function (v) { targetScope = v; render(); };
+      window.selectDay = function (d) { selectedDay = d; render(); };
+      window.setDayStatus = setDayStatus; window.quickMondayHoliday = quickMondayHoliday; window.undo = undo; window.cancelDraft = cancelDraft; window.publishChanges = publishChanges;
+      window.updateIcap = function (k, v) { recordDraft('İcapçı Hekim güncellendi'); draft.icap[k] = v.trim(); };
+      window.updateField = function (k, v, note) { recordDraft(note); draft[k] = v; render(); };
+      window.addStaff = function () {
+        const name = (document.getElementById('newName')?.value || '').trim(), group = document.getElementById('newGroup')?.value || GROUPS[0].name,
+              pin = (document.getElementById('newPin')?.value || '').trim() || String(Math.floor(1000 + Math.random() * 8999)),
+              shift = (document.getElementById('newShift')?.value || '').trim() || '08:00 - 17:00', offDow = Number(document.getElementById('newOffDow')?.value || 0);
+        if (!name) { showToast('Lütfen ad soyad girin.'); return; }
+        recordDraft(`${name} personele eklendi`); draft.staff.push({ id: Date.now(), name, pin, group, shift, offDow }); render(); showToast(`${name} taslağa eklendi (PIN: ${pin}).`);
+      };
+      window.removeStaff = function (idx) { recordDraft(`${draft.staff[idx]?.name || 'Personel'} listeden çıkarıldı`); draft.staff.splice(idx, 1); render(); };
+      window.saveCloudCfg = function () {
+        cloudCfg.webAppUrl = (document.getElementById('cfgUrl')?.value || '').trim();
+        cloudCfg.masterKey = (document.getElementById('cfgMaster')?.value || '').trim() || 'YARATICI-2026';
+        cloudCfg.gateKey = (document.getElementById('cfgGate')?.value || '').trim() || 'VRT-2026-KAPI';
+        localStorage.setItem(CREATOR_CLOUD_KEY, JSON.stringify(cloudCfg));
+        recordDraft('Bulut bağlantı ayarları güncellendi'); render(); showToast('☁️ Bulut ayarları kaydedildi.');
+      };
+      updateDockUI(); render();
+    })();
+  </script>
+</body>
+</html>
